@@ -1,0 +1,6 @@
+[submodule "hello-express"]
+	path = hello-express
+	url = git@bitbucket.org:pryoninc/hello-express.git
+[submodule "hello-oclif"]
+	path = hello-oclif
+	url = ./hello-oclif
