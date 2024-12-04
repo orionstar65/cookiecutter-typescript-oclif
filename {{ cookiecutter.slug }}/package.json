@@ -1,0 +1,73 @@
+{
+  "type": "module",
+  "name": "{{ cookiecutter.slug }}",
+  "version": "{{ cookiecutter.version }}",
+  "author": "{{ cookiecutter.email }}",
+  "license": "UNLICENSED",
+  "description": "{{ cookiecutter.description }}",
+  "repository": {
+    "type": "git",
+    "url": "git+https://bitbucket.org/pryoninc/{{ cookiecutter.slug }}.git"
+  },
+  "keywords": [
+    "typescript",
+    "oclif"
+  ],
+  "bin": {
+    "cli": "./bin/run.js",
+    "dev": "./bin/dev.js"
+  },
+  "oclif": {
+    "bin": "{{ cookiecutter.slug }}",
+    "dirname": "commands",
+    "commands": "./dist/commands",
+    "plugins": [
+      "@oclif/plugin-help",
+      "@oclif/plugin-plugins"
+    ]
+  },
+  "dependencies": {
+    "@oclif/core": "^4",
+    "@oclif/plugin-help": "^6",
+    "@oclif/plugin-plugins": "^5",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@oclif/prettier-config": "^0.2.1",
+    "@oclif/test": "^4",
+    "@types/node": "^22.7.5",
+    "eslint": "^8",
+    "eslint-config-oclif": "^5",
+    "eslint-config-oclif-typescript": "^3",
+    "eslint-config-prettier": "^9",
+    "prettier": "^3.3.3",
+    "shx": "^0.3.4",
+    "ts-jest": "^29.2.5",
+    "ts-node": "^10",
+    "tsc-alias": "^1.8.10",
+    "tsconfig-paths": "^4.2.0",
+    "tslint": "^5.20.1",
+    "typescript": "^5"
+  },
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "clean": "shx rm -rf ./dist ./.logs",
+    "prebuild": "npm run clean",
+    "build": "tsc -b",
+    "postbuild": "tsc-alias",
+    "format": "prettier --write src",
+    "lint": "tslint src/**/*.ts && prettier --check src",
+    "login": "npx google-artifactregistry-auth",
+    "postlogin": "gcloud auth configure-docker \"us-docker.pkg.dev\"",
+    "prepack": "npx oclif manifest && oclif readme",
+    "postpack": "shx rm -f oclif.manifest.json",
+    "show:version": "npm pkg get version --workspaces=false | tr -d \\\"",
+    "show:tag": "version=$(npm run show:version) && echo \"v${version}\"",
+    "start": "./bin/run.js",
+    "pretest": "npm run lint",
+    "test": "jest",
+    "preversion": "npm run test",
+    "version": "npx oclif readme && git add README.md",
+    "postversion": "git push && git push --tags"
+  }
+}

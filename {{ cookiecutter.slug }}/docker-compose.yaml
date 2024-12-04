@@ -1,0 +1,21 @@
+name: "{{ cookiecutter.slug }}"
+
+services:
+  base: &base
+    build:
+      context: .
+    env_file: ".env"
+    volumes:
+      - "./docker/secrets:/var/secrets"
+
+  cli:
+    <<: *base
+    container_name: "${COMPOSE_PROJECT_NAME}.cli"
+
+  devbox: &devbox
+    <<: *base
+    container_name: "${COMPOSE_PROJECT_NAME}.devbox"
+    entrypoint: "/bin/sh"
+    volumes:
+      - "./docker/secrets:/var/secrets"
+      - ".:/app"
