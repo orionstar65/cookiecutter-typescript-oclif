@@ -5,7 +5,7 @@ options:
 image:
   name: us-docker.pkg.dev/operations-214718/pryon/gcloud-sdk-nodejs:0.5.0-main.1144
   username: _json_key_base64
-  password: $GCLOUD_API_KEYFILE
+  password: $SA_PRYON_HELM2_GCLOUD_API_KEYFILE
 
 definitions:
   caches:
