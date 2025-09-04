@@ -15,6 +15,7 @@
 npm run login
 npm install
 npm update --save
+npm audit fix
 
 # Create a git repository in the local package directory.
 git init
