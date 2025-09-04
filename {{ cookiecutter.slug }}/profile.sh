@@ -3,6 +3,26 @@
 # Exit if any of the intermediate steps fail
 set -e
 
+source ${BITBUCKET_CLONE_DIR:-.}/profile.sh
+
+APP_NAME=$(npm run get:name --silent) || ""
+APP_VERSION=$(npm run get:semver --silent) || ""
+APP_HOME_PAGE=$(npm run get:home --silent) || ""
+
+print_release() {
+    echo
+    echo "---"
+    echo "$APP_NAME:"
+    echo "  image:"
+    echo "    repository: $DOCKER_REPOSITORY"
+    echo "    name: $APP_NAME"
+    echo "    tag: $DOCKER_TAG"
+    echo "---"
+    echo
+}
+
+print_release
+
 check_return() {
     retval=$?
     if [ $retval -ne 0 ]; then
@@ -11,11 +31,12 @@ check_return() {
     fi
 }
 
-# Configure gcloud
+
+# ! Configure any secret environment variables here
 bitbucket_secrets() {
     mkdir -p "/var/secrets/gcloud/pryon-helm2"
 
-    # gcloud credentials
+    # gcloud CLI credentials
     echo "${SA_PRYON_HELM2_GCLOUD_API_KEYFILE}" |
         base64 --decode > "/var/secrets/gcloud/pryon-helm2/credentials.json"
 
@@ -24,6 +45,7 @@ bitbucket_secrets() {
     # list secrets
     ls -R /var/secrets
 }
+
 
 # gcloud Variables / Login
 export CLOUDSDK_CORE_DISABLE_PROMPTS=1
@@ -35,12 +57,14 @@ export DOCKER_BUILDKIT=0
 export DOCKER_REGISTRY_HOST="${GOOGLE_DOCKER_REGISTRY}"
 export DOCKER_REGISTRY_PORT=5443
 
+# Helm variables
+export HELM_REGISTRY="pryon-helm-charts"
+export HELM_REGISTRY_URL="oci://${GOOGLE_DOCKER_REGISTRY}/${CLOUDSDK_CORE_PROJECT}/${HELM_REGISTRY}"
 
-# TODO: Support multiple image builds.
+# Read more about the variables that are accessible in Bitbucket Pipelines
+# during $CI.
 #
-#   Probably best to create a `pipeline.sh` file that `source` imports the rest
-#   of the pipeline step code and loops over variables. (Keeps it decoupled from
-#   the implementation of the steps.)
+#    https://support.atlassian.com/bitbucket-cloud/docs/variables-and-secrets/
 #
 if [ $CI ]; then
     export PATH="/usr/bin:$PATH"
@@ -49,14 +73,8 @@ if [ $CI ]; then
     export DOCKER_IMAGE="${DOCKER_REPOSITORY}:pipeline-${BITBUCKET_BUILD_NUMBER}"
 
     bitbucket_secrets
-
     gcloud auth activate-service-account --key-file="${GOOGLE_APPLICATION_CREDENTIALS}"
     gcloud auth configure-docker "${GOOGLE_DOCKER_REGISTRY}"
-    gcloud auth print-access-token
 fi
 
-# Read more about the variables that are accessible in Bitbucket Pipelines
-# during $CI.
-#
-#    https://support.atlassian.com/bitbucket-cloud/docs/variables-and-secrets/
-#
+export check_return

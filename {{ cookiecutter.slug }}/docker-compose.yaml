@@ -10,11 +10,11 @@ services:
 
   cli:
     <<: *base
-    container_name: "${COMPOSE_PROJECT_NAME}.cli"
+    container_name: "${COMPOSE_PROJECT_NAME}-cli"
 
   devbox: &devbox
     <<: *base
-    container_name: "${COMPOSE_PROJECT_NAME}.devbox"
+    container_name: "${COMPOSE_PROJECT_NAME}-devbox"
     entrypoint: "/bin/sh"
     volumes:
       - "./docker/secrets:/var/secrets"

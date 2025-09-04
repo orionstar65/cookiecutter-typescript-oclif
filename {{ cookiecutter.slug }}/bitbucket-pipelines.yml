@@ -1,11 +1,11 @@
+image:
+  name: us-docker.pkg.dev/operations-214718/pryon/gcloud-sdk-plus:0.14.0-main.1236
+  username: _json_key_base64
+  password: $SA_PRYON_HELM2_GCLOUD_API_KEYFILE
+
 options:
   docker: true
   max-time: 5
-
-image:
-  name: us-docker.pkg.dev/operations-214718/pryon/gcloud-sdk-nodejs:0.5.0-main.1144
-  username: _json_key_base64
-  password: $SA_PRYON_HELM2_GCLOUD_API_KEYFILE
 
 definitions:
   caches:
@@ -20,14 +20,15 @@ definitions:
         services:
           - docker
 
-    - step: &build
+    - step: &init
         <<: *base-step
         name: Build
         artifacts:
           - dist/**
           - node_modules/**
         script:
-          - ./docker/profile.sh
+          - source ./profile.sh
+          - npm run login
           - npm install
           - npm run build
 
@@ -35,32 +36,37 @@ definitions:
         <<: *base-step
         name: Test
         script:
+          - source ./profile.sh
+          - npm run login
           - npm install
           - npm run lint
           - npm run test
 
-    - step: &release
+    - step: &release-docker
         <<: *base-step
-        name: Release
+        name: Release Docker
         artifacts:
           - docker/**
+          - vulnscan/**
         script:
-          - ./docker/build.sh
           - ./docker/release.sh
+          - pipe: docker://us-docker.pkg.dev/operations-214718/pryon/vulnscan:0.1.0
+            variables:
+              IMAGE_NAME: $(cat image_path)
 
 pipelines:
   default:
-    - step: *build
+    - step: *init
     - step: *test
 
   branches:
     main:
-      - step: *build
+      - step: *init
       - step: *test
       - step: *release
 
   tags:
     v*:
-      - step: *build
+      - step: *init
       - step: *test
       - step: *release

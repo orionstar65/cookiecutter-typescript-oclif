@@ -1,17 +1,18 @@
-import type { JestConfigWithTsJest } from 'ts-jest'
+import { createJsWithTsEsmPreset, type JestConfigWithTsJest } from 'ts-jest'
+import "dotenv/config";
+
+const esmPreset = createJsWithTsEsmPreset({
+  diagnostics: true
+})
 
 const config: JestConfigWithTsJest = {
-  extensionsToTreatAsEsm: ['.ts'],
-  testPathIgnorePatterns: ["/node_modules/", "/test/integrations/"],
+  ...esmPreset,
+  verbose: true,
   moduleNameMapper: {
-    "^@/lib/(.*)$": "<rootDir>/src/lib/$1",
-    "^(\\.{1,2}/.*)\\.js$": '$1',
+    '^@pryon/{{ cookiecutter.slug }}/(.*).js$': '<rootDir>/src/$1',
   },
-  transform: {
-    '^.+\\.tsx?$': [
-      'ts-jest', { useESM: true }
-    ],
-  }
+  transformIgnorePatterns: ['node_modules'],
 };
 
+console.log(JSON.stringify(config, null, 2));
 export default config;

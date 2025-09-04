@@ -13,18 +13,10 @@
     "typescript",
     "oclif"
   ],
+  "types": "dist/index.d.ts",
   "bin": {
     "cli": "./bin/run.js",
     "dev": "./bin/dev.js"
-  },
-  "oclif": {
-    "bin": "{{ cookiecutter.slug }}",
-    "dirname": "commands",
-    "commands": "./dist/commands",
-    "plugins": [
-      "@oclif/plugin-help",
-      "@oclif/plugin-plugins"
-    ]
   },
   "dependencies": {
     "@oclif/core": "^4",
@@ -49,25 +41,31 @@
     "tslint": "^5.20.1",
     "typescript": "^5"
   },
-  "types": "dist/index.d.ts",
   "scripts": {
-    "clean": "shx rm -rf ./dist ./.logs",
-    "prebuild": "npm run clean",
-    "build": "tsc -b",
-    "postbuild": "tsc-alias",
-    "format": "prettier --write src",
-    "lint": "tslint src/**/*.ts && prettier --check src",
-    "login": "npx google-artifactregistry-auth",
-    "postlogin": "gcloud auth configure-docker \"us-docker.pkg.dev\"",
-    "prepack": "npx oclif manifest && oclif readme",
-    "postpack": "shx rm -f oclif.manifest.json",
-    "show:version": "npm pkg get version --workspaces=false | tr -d \\\"",
-    "show:tag": "version=$(npm run show:version) && echo \"v${version}\"",
-    "start": "./bin/run.js",
+    "preformat": "git diff --quiet",
+    "prelogin": "npm run activate",
+    "prepack": "npm run build",
     "pretest": "npm run lint",
-    "test": "jest",
     "preversion": "npm run test",
-    "version": "npx oclif readme && git add README.md",
-    "postversion": "git push && git push --tags"
+    "preupdate": "git diff --quiet",
+    "activate": "./profile.sh",
+    "clean": "shx rm -rf ./dist ./.logs ./node_modules",
+    "docker:build": "docker compose build --build-arg NPM_TOKEN=$(gcloud auth print-access-token)",
+    "build": "tsc --build && tsc-alias",
+    "format": "prettier --write src",
+    "get:name": "npm pkg get name --workspaces=false | tr -d \\\"",
+    "get:semver": "npm pkg get version --workspaces=false | tr -d \\\"",
+    "get:semver:tag": "version=$(npm run version --silent) && echo \"v${version}\"",
+    "get:semver:latest": "git describe --tags $(git rev-list --tags --max-count=1)",
+    "get:home": "npm pkg get homepage --workspaces=false | tr -d \\\"",
+    "lint": "tslint src/**/*.ts && prettier --check src",
+    "login": "npx google-artifactregistry-auth && npm run login:helm",
+    "login:helm": "gcloud auth application-default print-access-token | helm registry login -u oauth2accesstoken --password-stdin https://us-docker.pkg.dev",
+    "start": "node dist/index.js",
+    "test": "jest",
+    "postclean": "npm install",
+    "postformat": "git commit -am \"'npm run format'\"",
+    "postlogin": "gcloud auth configure-docker \"us-docker.pkg.dev\"",
+    "postupdate": "git commit -am \"'npm update'\""
   }
 }
