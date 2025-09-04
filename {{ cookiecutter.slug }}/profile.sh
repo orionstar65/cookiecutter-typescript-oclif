@@ -3,25 +3,9 @@
 # Exit if any of the intermediate steps fail
 set -e
 
-source ${BITBUCKET_CLONE_DIR:-.}/profile.sh
-
 APP_NAME=$(npm run get:name --silent) || ""
 APP_VERSION=$(npm run get:semver --silent) || ""
 APP_HOME_PAGE=$(npm run get:home --silent) || ""
-
-print_release() {
-    echo
-    echo "---"
-    echo "$APP_NAME:"
-    echo "  image:"
-    echo "    repository: $DOCKER_REPOSITORY"
-    echo "    name: $APP_NAME"
-    echo "    tag: $DOCKER_TAG"
-    echo "---"
-    echo
-}
-
-print_release
 
 check_return() {
     retval=$?
@@ -56,6 +40,10 @@ export GOOGLE_DOCKER_REGISTRY="us-docker.pkg.dev"
 export DOCKER_BUILDKIT=0
 export DOCKER_REGISTRY_HOST="${GOOGLE_DOCKER_REGISTRY}"
 export DOCKER_REGISTRY_PORT=5443
+export DOCKER_REGISTRY="${DOCKER_REGISTRY_HOST}"
+
+export DOCKER_REPOSITORY="${DOCKER_REGISTRY}/${CLOUDSDK_CORE_PROJECT}/pryon/${BITBUCKET_REPO_SLUG}"
+export DOCKER_TAG="local"
 
 # Helm variables
 export HELM_REGISTRY="pryon-helm-charts"
@@ -68,13 +56,26 @@ export HELM_REGISTRY_URL="oci://${GOOGLE_DOCKER_REGISTRY}/${CLOUDSDK_CORE_PROJEC
 #
 if [ $CI ]; then
     export PATH="/usr/bin:$PATH"
-    export DOCKER_REGISTRY="${DOCKER_REGISTRY_HOST}"
-    export DOCKER_REPOSITORY="${DOCKER_REGISTRY}/${CLOUDSDK_CORE_PROJECT}/pryon/${BITBUCKET_REPO_SLUG}"
-    export DOCKER_IMAGE="${DOCKER_REPOSITORY}:pipeline-${BITBUCKET_BUILD_NUMBER}"
+    export DOCKER_TAG="pipeline-${BITBUCKET_BUILD_NUMBER}"
+    export DOCKER_IMAGE="${DOCKER_REPOSITORY}:${DOCKER_TAG}"
 
     bitbucket_secrets
     gcloud auth activate-service-account --key-file="${GOOGLE_APPLICATION_CREDENTIALS}"
     gcloud auth configure-docker "${GOOGLE_DOCKER_REGISTRY}"
 fi
+
+print_release() {
+    echo
+    echo "---"
+    echo "$APP_NAME:"
+    echo "  image:"
+    echo "    repository: $DOCKER_REPOSITORY"
+    echo "    name: $APP_NAME"
+    echo "    tag: $DOCKER_TAG"
+    echo "---"
+    echo
+}
+
+print_release
 
 export check_return

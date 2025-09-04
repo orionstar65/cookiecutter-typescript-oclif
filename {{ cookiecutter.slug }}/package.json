@@ -19,27 +19,29 @@
     "dev": "./bin/dev.js"
   },
   "dependencies": {
-    "@oclif/core": "^4",
-    "@oclif/plugin-help": "^6",
-    "@oclif/plugin-plugins": "^5",
-    "tsx": "^4.19.2"
+    "@oclif/core": "^4.5.2",
+    "@oclif/plugin-help": "^6.2.32",
+    "@oclif/plugin-plugins": "^5.4.46",
+    "tsx": "^4.20.5"
   },
   "devDependencies": {
     "@oclif/prettier-config": "^0.2.1",
-    "@oclif/test": "^4",
-    "@types/node": "^22.7.5",
-    "eslint": "^8",
-    "eslint-config-oclif": "^5",
-    "eslint-config-oclif-typescript": "^3",
-    "eslint-config-prettier": "^9",
-    "prettier": "^3.3.3",
+    "@oclif/test": "^4.1.13",
+    "@types/node": "^22.18.1",
+    "dotenv": "^17.2.2",
+    "eslint": "^8.57.1",
+    "eslint-config-oclif": "^5.2.2",
+    "eslint-config-oclif-typescript": "^3.1.14",
+    "eslint-config-prettier": "^9.1.2",
+    "jest": "^30.1.3",
+    "prettier": "^3.6.2",
     "shx": "^0.3.4",
-    "ts-jest": "^29.2.5",
-    "ts-node": "^10",
-    "tsc-alias": "^1.8.10",
+    "ts-jest": "^29.4.1",
+    "ts-node": "^10.9.2",
+    "tsc-alias": "^1.8.16",
     "tsconfig-paths": "^4.2.0",
     "tslint": "^5.20.1",
-    "typescript": "^5"
+    "typescript": "^5.9.2"
   },
   "scripts": {
     "preformat": "git diff --quiet",

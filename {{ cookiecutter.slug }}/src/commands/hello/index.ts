@@ -1,5 +1,5 @@
 import { Args, Command, Flags } from "@oclif/core";
-import { greetings } from "@/lib/index.js";
+import { greetings } from "#lib/index.js";
 
 export default class Hello extends Command {
   static description = "Say hello";

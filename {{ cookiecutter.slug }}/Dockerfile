@@ -6,11 +6,6 @@ FROM us-docker.pkg.dev/${GCLOUD_PROJECT}/chainguarddirect/pryoninc.com/node:${NO
 
 ARG NPM_TOKEN
 ARG NPM_REGISTRY="us-central1-npm.pkg.dev/operations-214718/pryon-ui-library"
-ARG NODE_ENV="mainline"
-ARG PRYON_SECRETS="/var/secrets"
-
-ENV NODE_ENV=$NODE_ENV
-ENV PRYON_SECRETS=$PRYON_SECRETS
 
 # Construct the filesystem
 WORKDIR /app

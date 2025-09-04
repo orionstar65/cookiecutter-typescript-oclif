@@ -1,5 +1,5 @@
 import { Command } from "@oclif/core";
-import { greetings } from "@/lib/index.js";
+import { greetings } from "#lib/index.js";
 
 export default class World extends Command {
   static override args = {};
